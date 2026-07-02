@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Academia de Música Clave de Sol - Portal de Gestión</title>
+    <meta name="description" content="Software a medida para la gestión de alumnos, control de mora y facturación mensual de la Academia de Música Clave de Sol.">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;800&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Styled SheetJS Library for styled Excel exports -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.min.js"></script>
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <!-- Sidebar toggle button -->
+            <button class="sidebar-toggle-btn" id="btn-toggle-sidebar" aria-label="Toggle Sidebar">
+                <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2.5" fill="none">
+                    <polyline points="15 18 9 12 15 6"></polyline>
+                </svg>
+            </button>
+            <div class="sidebar-header">
+                <div class="logo">
+                    <!-- SVG logo matching Clave de Sol identity -->
+                    <svg viewBox="0 0 100 100" class="logo-icon">
+                        <!-- Outer gold border -->
+                        <circle cx="50" cy="50" r="46" fill="none" stroke="var(--accent)" stroke-width="2" />
+                        <!-- Inner navy border -->
+                        <circle cx="50" cy="50" r="43" fill="none" stroke="var(--primary)" stroke-width="1.5" opacity="0.8" />
+                        
+                        <!-- Cyan Sunburst -->
+                        <g transform="translate(50, 50) scale(0.95)">
+                            <path d="M 0,-30 C 6,-18 12,-18 18,-24 C 12,-12 18,-6 30,0 C 18,6 12,12 18,24 C 6,18 -6,18 -18,24 C -12,12 -18,6 -30,0 C -18,-6 -12,-12 -18,-24 C -6,-18 6,-18 0,-30 Z" fill="none" stroke="var(--primary)" stroke-width="2.5" stroke-linejoin="round" />
+                            <circle cx="0" cy="0" r="10" fill="none" stroke="var(--primary)" stroke-width="1" opacity="0.4" />
+                        </g>
+
+                        <!-- Floating notes -->
+                        <path d="M28 35 A 1.8 1.3 0 1 1 26 36.5 L 26 28 L 32 25 L 32 29.5 L 26 31.5" fill="var(--accent)" />
+                        <path d="M72 45 A 1.8 1.3 0 1 1 70 46.5 L 70 38 L 76 35 L 76 39.5 L 70 41.5" fill="var(--accent)" />
+                        <path d="M32 68 A 1.5 1.1 0 1 1 30 69.2 L 30 62 L 35 60 L 35 64" fill="var(--accent)" />
+
+                        <!-- G-Clef (Treble Clef) -->
+                        <path d="M49.6,71.2c-0.6,0.5-1.5,0.7-2.3,0.7c-2.3,0-3.6-1.7-3.6-3.8c0-3.1,2.8-5.3,6.2-5.3c1.7,0,3.3,0.6,4.3,1.6 c1.7,1.8,1.5,4.7-0.4,6.2c-1.3,1-3.2,0.8-4.2-0.5c-0.5-0.7-0.5-1.7,0.1-2.3c0.6-0.6,1.6-0.5,2.1,0.2c0.2,0.3,0.5,0.4,0.9,0.2 c0.6-0.3,0.7-1.1,0.2-1.6c-0.4-0.4-1.1-0.7-1.9-0.7c-1.7,0-3,1.1-3,2.7c0,1.3,0.9,2.2,2.3,2.2c0.7,0,1.5-0.3,2.1-0.8 C52.9,68.8,55,62.8,55,57c0-6-2.1-11.8-4.9-17.6c-2-4.1-4.2-8.2-6.1-12.4c-0.9-2-1.6-4.1-2.2-6.2c-0.4-1.5-0.5-3-0.2-4.5 c0.4-2,1.7-3.5,3.6-4c1.8-0.5,3.8,0.2,4.8,1.8c1,1.5,1.2,3.4,0.7,5.2c-0.8,3.2-3.1,5.8-5.7,7.9c-2.1,1.7-4.5,3.1-6.8,4.5 c-0.6,0.4-1.2,0.7-1.8,1c-0.7,0.4-0.9,1.2-0.5,1.9c0.4,0.7,1.2,0.9,1.9,0.5c2.4-1.4,4.9-2.9,7.1-4.7c2.2-1.8,4.1-4,4.9-6.8 c0.5-1.6,0.3-3.2-0.4-4.5c-0.7-1.2-2.1-1.8-3.5-1.5c-1.3,0.3-2.2,1.4-2.5,2.7c-0.2,1.1-0.1,2.3,0.2,3.4c0.5,1.9,1.2,3.7,2,5.5 c1.8,4.1,4,8.1,6.1,12.2c2.7,5.4,5.1,11,5.1,17.2c0,5-1.7,10.2-4,14.5c-0.3,0.6-0.8,1.2-1.3,1.7c-0.2,0.2-0.3,0.5-0.2,0.8 L53,69.5c0.2,1.3,0.3,2.6,0.3,3.9c0,2.1-0.7,4.1-2.1,5.6c-1.3,1.4-3.1,2-5,1.8c-2.1-0.3-3.8-1.7-4.4-3.7c-0.6-2,0-4.1,1.4-5.6 c1.2-1.3,3.1-1.9,4.9-1.5c0.7,0.2,1.2,0.8,1,1.5c-0.2,0.7-0.8,1.2-1.5,1c-1.1-0.3-2.3,0.1-3,0.9c-0.8,0.9-1.2,2.1-0.8,3.2 c0.4,1.2,1.4,2.1,2.7,2.2c1.1,0.1,2.2-0.3,3-1.1c0.9-1,1.3-2.3,1.3-3.7c0-0.9-0.1-1.8-0.2-2.7L49.6,71.2z" fill="url(#goldGradient)" />
+                        
+                        <!-- Linear Gradient definitions -->
+                        <defs>
+                            <linearGradient id="goldGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#FFF0A5" />
+                                <stop offset="50%" stop-color="#D4AF37" />
+                                <stop offset="100%" stop-color="#8A6F14" />
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                    <div class="brand-text">
+                        <span class="brand-title">CLAVE DE SOL</span>
+                        <span class="brand-subtitle">Academia de Música</span>
+                    </div>
+                </div>
+            </div>
+            
+            <nav class="sidebar-menu">
+                <button class="nav-item active" id="btn-dashboard" data-tab="dashboard">
+                    <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none">
+                        <rect x="3" y="3" width="7" height="9"></rect>
+                        <rect x="14" y="3" width="7" height="5"></rect>
+                        <rect x="14" y="12" width="7" height="9"></rect>
+                        <rect x="3" y="16" width="7" height="5"></rect>
+                    </svg>
+                    <span>Dashboard</span>
+                </button>
+                <button class="nav-item" id="btn-students" data-tab="students">
+                    <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none">
+                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="9" cy="7" r="4"></circle>
+                        <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                    </svg>
+                    <span>Alumnos</span>
+                </button>
+                <button class="nav-item" id="btn-unsubscribed" data-tab="unsubscribed">
+                    <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none">
+                        <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="8" cy="7" r="4"></circle>
+                        <line x1="23" y1="11" x2="17" y2="11"></line>
+                    </svg>
+                    <span>Dados de Baja</span>
+                </button>
+                <button class="nav-item" id="btn-payments" data-tab="payments">
+                    <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none">
+                        <line x1="12" y1="1" x2="12" y2="23"></line>
+                        <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                    </svg>
+                    <span>Cobros y Pagos</span>
+                </button>
+                <button class="nav-item" id="btn-settings" data-tab="settings">
+                    <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none">
+                        <circle cx="12" cy="12" r="3"></circle>
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                    </svg>
+                    <span>Configuración</span>
+                </button>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <span class="academy-tag">Clave de Sol v2.0</span>
+            </div>
+        </aside>
+
+        <!-- Main Body -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="top-header">
+                <div class="header-title">
+                    <h1 id="page-title">Dashboard</h1>
+                    <p class="subtitle" id="page-subtitle">Vista general de la academia de música</p>
+                </div>
+                <div class="header-actions">
+                    <div class="current-date-badge">
+                        <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none">
+                            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                            <line x1="16" y1="2" x2="16" y2="6"></line>
+                            <line x1="8" y1="2" x2="8" y2="6"></line>
+                            <line x1="3" y1="10" x2="21" y2="10"></line>
+                        </svg>
+                        <span id="header-date">Cargando fecha...</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Container for Tab Content -->
+            <div class="content-body">
+                
+                <!-- SECTION: DASHBOARD -->
+                <section id="section-dashboard" class="tab-content active">
+                    <!-- Period Selectors Bar -->
+                    <div class="section-actions-bar">
+                        <div class="period-selectors">
+                            <div class="form-group-inline">
+                                <label for="filter-dash-month">Mes:</label>
+                                <select id="filter-dash-month">
+                                    <option value="1">Enero</option>
+                                    <option value="2">Febrero</option>
+                                    <option value="3">Marzo</option>
+                                    <option value="4">Abril</option>
+                                    <option value="5">Mayo</option>
+                                    <option value="6">Junio</option>
+                                    <option value="7">Julio</option>
+                                    <option value="8">Agosto</option>
+                                    <option value="9">Septiembre</option>
+                                    <option value="10">Octubre</option>
+                                    <option value="11">Noviembre</option>
+                                    <option value="12">Diciembre</option>
+                                </select>
+                            </div>
+                            <div class="form-group-inline">
+                                <label for="filter-dash-year">Año:</label>
+                                <select id="filter-dash-year">
+                                    <option value="2025">2025</option>
+                                    <option value="2026" selected>2026</option>
+                                    <option value="2027">2027</option>
+                                    <option value="2028">2028</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="quick-actions">
+                            <button class="btn btn-primary btn-sm icon-btn" id="btn-quick-new-student">
+                                <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2.5" fill="none">
+                                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                                </svg>
+                                Nuevo Alumno
+                            </button>
+                            <button class="btn btn-accent btn-sm icon-btn" id="btn-quick-new-payment">
+                                <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2.5" fill="none">
+                                    <line x1="12" y1="1" x2="12" y2="23"></line>
+                                    <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                                </svg>
+                                Registrar Pago
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Metrics Grid -->
+                    <div class="metrics-grid">
+                        <div class="metric-card border-success-glow">
+                            <div class="metric-info">
+                                <h3>Total Recaudado (Mes)</h3>
+                                <p class="metric-value text-success" id="dash-recaudado">$0,00</p>
+                                <span class="metric-desc" id="dash-recaudado-desc">Ingresos efectivos cobrados</span>
+                            </div>
+                            <div class="metric-icon bg-success-light">
+                                <svg viewBox="0 0 24 24" width="24" height="24" stroke="var(--success)" stroke-width="2.5" fill="none">
+                                    <line x1="12" y1="1" x2="12" y2="23"></line>
+                                    <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                                </svg>
+                            </div>
+                        </div>
+
+                        <div class="metric-card border-warning-glow">
+                            <div class="metric-info">
+                                <h3>Total Pendiente</h3>
+                                <p class="metric-value text-warning" id="dash-pendiente">$0,00</p>
+                                <span class="metric-desc" id="dash-pendiente-desc">Montos pendientes de cobro</span>
+                            </div>
+                            <div class="metric-icon bg-warning-light">
+                                <svg viewBox="0 0 24 24" width="24" height="24" stroke="var(--warning)" stroke-width="2.5" fill="none">
+                                    <circle cx="12" cy="12" r="10"></circle>
+                                    <polyline points="12 6 12 12 16 14"></polyline>
+                                </svg>
+                            </div>
+                        </div>
+
+                        <div class="metric-card border-danger-glow">
+                            <div class="metric-info">
+                                <h3>Ingresos de Mora</h3>
+                                <p class="metric-value text-danger" id="dash-recargos">$0,00</p>
+                                <span class="metric-desc" id="dash-recargos-desc">Extra cobrado por atrasos</span>
+                            </div>
+                            <div class="metric-icon bg-danger-light">
+                                <svg viewBox="0 0 24 24" width="24" height="24" stroke="var(--danger)" stroke-width="2.5" fill="none">
+                                    <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                                    <line x1="12" y1="9" x2="12" y2="13"></line>
+                                    <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                                </svg>
+                            </div>
+                        </div>
+
+                        <div class="metric-card border-primary-glow">
+                            <div class="metric-info">
+                                <h3>Alumnos Activos</h3>
+                                <p class="metric-value text-primary" id="dash-alumnos">0</p>
+                                <span class="metric-desc">Alumnos inscriptos este período</span>
+                            </div>
+                            <div class="metric-icon bg-primary-light">
+                                <svg viewBox="0 0 24 24" width="24" height="24" stroke="var(--primary)" stroke-width="2.5" fill="none">
+                                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                                    <circle cx="9" cy="7" r="4"></circle>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Dashboard Layout Details -->
+                    <div class="dashboard-layout">
+                        <!-- Left Main Panel: Alertas de Mora -->
+                        <div class="dashboard-main">
+                            <div class="panel-card border-danger alert-panel">
+                                <div class="panel-header">
+                                    <div class="panel-title-group">
+                                        <div class="alert-pulse-dot"></div>
+                                        <h2>Alertas Activas de Mora (Vencimientos)</h2>
+                                    </div>
+                                    <span class="badge badge-danger-soft" id="overdue-alerts-count">0 Alertas</span>
+                                </div>
+                                <p class="panel-desc">Alumnos con cobros vencidos sin abonar. El recargo se calcula automáticamente según el porcentaje establecido en configuración.</p>
+                                <div class="alert-list" id="overdue-alerts-container">
+                                    <!-- Rendered dynamically -->
+                                    <div class="empty-state">No hay alertas de cobros vencidos en este período.</div>
+                                </div>
+                            </div>
+                            
+                            <!-- Monthly Performance Report Card -->
+                            <div class="panel-card">
+                                <h2>Reporte de Ingresos Totales Mensuales (Recaudado vs Esperado)</h2>
+                                <p class="panel-desc">Balance del mes actual: comparación visual entre lo recaudado efectivamente y los ingresos esperados teóricos.</p>
+                                
+                                <div class="report-box">
+                                    <div class="report-values">
+                                        <div class="report-val-item">
+                                            <span class="report-val-lbl">Recaudado (Efectivo):</span>
+                                            <span class="report-val-num text-success" id="report-recaudado">$0,00</span>
+                                        </div>
+                                        <div class="report-val-item">
+                                            <span class="report-val-lbl">Esperado (Teórico):</span>
+                                            <span class="report-val-num text-light" id="report-esperado">$0,00</span>
+                                        </div>
+                                        <div class="report-val-item">
+                                            <span class="report-val-lbl">Rendimiento:</span>
+                                            <span class="report-val-num text-accent" id="report-rendimiento">0%</span>
+                                        </div>
+                                    </div>
+                                    <div class="progress-bar-container">
+                                        <div class="progress-bar-fill" id="report-progress-bar" style="width: 0%;"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right Side Panel: Distribution Chart -->
+                        <div class="dashboard-side">
+                            <div class="panel-card">
+                                <h2>Inscriptos por Disciplina</h2>
+                                <p class="panel-desc">Distribución de los alumnos registrados activos en el período.</p>
+                                <div class="chart-container" id="disciplines-chart-container">
+                                    <!-- Rendered dynamically -->
+                                </div>
+                            </div>
+
+                            <div class="panel-card">
+                                <h2>Agenda de Tareas y Eventos</h2>
+                                <p class="panel-desc">Planificación estilo Google Tasks. Presiona Enter para añadir una tarea.</p>
+                                <div class="task-input-container" style="margin-bottom: 5px;">
+                                    <input type="text" id="dashboard-task-input" placeholder="Añadir una tarea o evento..." class="form-control" style="width: 100%; border-color: rgba(255,255,255,0.15);">
+                                </div>
+                                <div class="dashboard-tasks-list" id="dashboard-tasks-container" style="display: flex; flex-direction: column; gap: 10px; max-height: 250px; overflow-y: auto; padding-right: 5px; margin-top: 10px;">
+                                    <!-- Rendered dynamically -->
+                                    <div class="empty-state" style="padding: 10px 0;">No hay tareas pendientes.</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- SECTION: STUDENTS -->
+                <section id="section-students" class="tab-content">
+                    <div class="section-actions-bar">
+                        <div class="search-box">
+                            <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none" class="search-icon">
+                                <circle cx="11" cy="11" r="8"></circle>
+                                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                            </svg>
+                            <input type="text" id="search-student" placeholder="Buscar por nombre, email o teléfono...">
+                        </div>
+                        <div class="filter-box">
+                            <select id="filter-discipline-students">
+                                <option value="">Todas las disciplinas</option>
+                                <option value="Canto">Canto</option>
+                                <option value="Piano">Piano</option>
+                                <option value="Guitarra">Guitarra</option>
+                                <option value="Batería">Batería</option>
+                            </select>
+                        </div>
+                        <button class="btn btn-primary icon-btn" id="btn-new-student">
+                            <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2.5" fill="none">
+                                <line x1="12" y1="5" x2="12" y2="19"></line>
+                                <line x1="5" y1="12" x2="19" y2="12"></line>
+                            </svg>
+                            Registrar Alumno
+                        </button>
+                    </div>
+
+                    <div class="panel-card">
+                        <div class="table-container">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Alumno</th>
+                                        <th>Contacto</th>
+                                        <th>Disciplina</th>
+                                        <th>Fecha Ingreso</th>
+                                        <th>Cuota Base</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="students-table-body">
+                                    <!-- Rendered dynamically -->
+                                    <tr>
+                                        <td colspan="6" class="empty-table">Cargando alumnos...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- SECTION: PAYMENTS -->
+                <section id="section-payments" class="tab-content">
+                    <div class="section-actions-bar">
+                        <div class="period-selectors">
+                            <div class="form-group-inline">
+                                <label for="filter-payment-month">Mes:</label>
+                                <select id="filter-payment-month">
+                                    <option value="1">Enero</option>
+                                    <option value="2">Febrero</option>
+                                    <option value="3">Marzo</option>
+                                    <option value="4">Abril</option>
+                                    <option value="5">Mayo</option>
+                                    <option value="6">Junio</option>
+                                    <option value="7">Julio</option>
+                                    <option value="8">Agosto</option>
+                                    <option value="9">Septiembre</option>
+                                    <option value="10">Octubre</option>
+                                    <option value="11">Noviembre</option>
+                                    <option value="12">Diciembre</option>
+                                </select>
+                            </div>
+                            <div class="form-group-inline">
+                                <label for="filter-payment-year">Año:</label>
+                                <select id="filter-payment-year">
+                                    <option value="2025">2025</option>
+                                    <option value="2026" selected>2026</option>
+                                    <option value="2027">2027</option>
+                                    <option value="2028">2028</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="filter-box">
+                            <select id="filter-payment-status">
+                                <option value="">Todos los estados</option>
+                                <option value="PAID_ON_TIME">Al Día (A tiempo)</option>
+                                <option value="PAID_LATE">Al Día (Con recargo)</option>
+                                <option value="PENDING">Pendiente</option>
+                                <option value="OVERDUE">Mora (Vencido)</option>
+                            </select>
+                        </div>
+                        <button class="btn btn-accent icon-btn" id="btn-new-payment">
+                            <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2.5" fill="none">
+                                <line x1="12" y1="1" x2="12" y2="23"></line>
+                                <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                            </svg>
+                            Registrar Pago
+                        </button>
+                    </div>
+
+                    <!-- Payment summary mini bar -->
+                    <div class="payment-metrics-bar">
+                        <div class="p-submetric">
+                            <span class="p-lbl">Cobrado en este período:</span>
+                            <span class="p-val text-success" id="payment-sum-recaudado">$0,00</span>
+                        </div>
+                        <div class="p-submetric">
+                            <span class="p-lbl">Pendiente:</span>
+                            <span class="p-val text-warning" id="payment-sum-pendiente">$0,00</span>
+                        </div>
+                        <div class="p-submetric">
+                            <span class="p-lbl">Recargos del período:</span>
+                            <span class="p-val text-danger" id="payment-sum-recargos">$0,00</span>
+                        </div>
+                    </div>
+
+                    <div class="panel-card">
+                        <div class="table-container">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Alumno</th>
+                                        <th>Disciplina</th>
+                                        <th>Fecha Reg.</th>
+                                        <th>Fecha Límite</th>
+                                        <th>Fecha Pago</th>
+                                        <th>Cuota Base</th>
+                                        <th>Mora Extra</th>
+                                        <th>Total Final</th>
+                                        <th>Estado</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="payments-table-body">
+                                    <!-- Rendered dynamically -->
+                                    <tr>
+                                        <td colspan="10" class="empty-table">Cargando transacciones...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- SECTION: UNSUBSCRIBED -->
+                <section id="section-unsubscribed" class="tab-content">
+                    <div class="panel-card">
+                        <div class="panel-header-actions">
+                            <div>
+                                <h2>Alumnos Dados de Baja</h2>
+                                <p class="panel-desc">Listado de alumnos desvinculados de la academia. Se conserva su historial de pagos para balances financieros.</p>
+                            </div>
+                        </div>
+
+                        <div class="table-container">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Alumno</th>
+                                        <th>Contacto / Email</th>
+                                        <th>Disciplina</th>
+                                        <th>Fecha Ingreso</th>
+                                        <th>Fecha Baja</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="unsubscribed-table-body">
+                                    <!-- Rendered dynamically -->
+                                    <tr>
+                                        <td colspan="6" class="empty-table">No hay alumnos dados de baja.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- SECTION: CONFIGURATION -->
+                <section id="section-settings" class="tab-content">
+                    <div class="database-container">
+                        <!-- Pricing Configuration Card -->
+                        <div class="panel-card">
+                            <h2>Configuración de Tarifas por Disciplina</h2>
+                            <p class="panel-desc">Define la cuota mensual base por disciplina. Al registrar nuevos alumnos, se les asignará este valor de forma predeterminada.</p>
+                            
+                            <form id="form-discipline-prices">
+                                <div class="form-grid">
+                                    <div class="form-group">
+                                        <label for="price-canto">Cuota Canto ($)</label>
+                                        <input type="number" id="price-canto" min="0" step="50" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="price-piano">Cuota Piano ($)</label>
+                                        <input type="number" id="price-piano" min="0" step="50" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="price-guitarra">Cuota Guitarra ($)</label>
+                                        <input type="number" id="price-guitarra" min="0" step="50" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="price-bateria">Cuota Batería ($)</label>
+                                        <input type="number" id="price-bateria" min="0" step="50" required>
+                                    </div>
+                                    <div class="form-group span-2 flex-checkbox">
+                                        <input type="checkbox" id="update-existing-fees">
+                                        <label for="update-existing-fees">Actualizar la cuota base de los alumnos existentes inscriptos en estas disciplinas</label>
+                                    </div>
+                                </div>
+                                <div class="form-actions-left">
+                                    <button type="submit" class="btn btn-primary">Guardar Tarifas</button>
+                                </div>
+                            </form>
+                        </div>
+
+
+                        <!-- Exporting Monthly Balance Sheet Card -->
+                        <div class="panel-card">
+                            <h2>Exportación de Balance Mensual a Excel</h2>
+                            <p class="panel-desc">Genera y descarga una planilla Excel oficial (.xlsx) formateada en base al período seleccionado en la configuración. Incluye celdas codificadas por colores para cada estado y fórmulas automatizadas de sumatoria.</p>
+                            
+                            <div class="excel-export-controls">
+                                <div class="form-group-inline">
+                                    <label for="export-month">Mes Facturado:</label>
+                                    <select id="export-month">
+                                        <option value="1">Enero</option>
+                                        <option value="2">Febrero</option>
+                                        <option value="3">Marzo</option>
+                                        <option value="4">Abril</option>
+                                        <option value="5">Mayo</option>
+                                        <option value="6">Junio</option>
+                                        <option value="7">Julio</option>
+                                        <option value="8">Agosto</option>
+                                        <option value="9">Septiembre</option>
+                                        <option value="10">Octubre</option>
+                                        <option value="11">Noviembre</option>
+                                        <option value="12">Diciembre</option>
+                                    </select>
+                                </div>
+                                <div class="form-group-inline">
+                                    <label for="export-year">Año:</label>
+                                    <select id="export-year">
+                                        <option value="2025">2025</option>
+                                        <option value="2026" selected>2026</option>
+                                        <option value="2027">2027</option>
+                                        <option value="2028">2028</option>
+                                    </select>
+                                </div>
+                                <button class="btn btn-accent icon-btn" id="btn-export-excel">
+                                    <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none">
+                                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                        <polyline points="7 10 12 15 17 10"></polyline>
+                                        <line x1="12" y1="15" x2="12" y2="3"></line>
+                                    </svg>
+                                    Exportar Balance (.xlsx)
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Data Backups & Demos -->
+                        <div class="panel-card">
+                            <h2>Respaldar y Restaurar Información</h2>
+                            <p class="panel-desc">La información se almacena localmente en la memoria del navegador. Realiza copias de seguridad regularmente.</p>
+                            <div class="database-actions">
+                                <div class="db-action-card">
+                                    <h3>Copia de Seguridad JSON</h3>
+                                    <p>Descarga la base de datos completa como archivo de texto JSON para restaurarla más tarde.</p>
+                                    <div class="flex-gap-10">
+                                        <button class="btn btn-primary" id="btn-backup-download">Descargar Copia (.json)</button>
+                                        <button class="btn btn-secondary" id="btn-backup-upload-trigger">Restaurar Copia</button>
+                                        <input type="file" id="backup-file-input" accept=".json" style="display:none;">
+                                    </div>
+                                </div>
+                                
+                                <div class="db-action-card border-danger-glow">
+                                    <h3 class="text-danger">Mantenimiento y Demostración</h3>
+                                    <p>Restablece el almacenamiento local o carga el lote de alumnos de prueba para ver el sistema en funcionamiento.</p>
+                                    <div class="flex-gap-10">
+                                        <button class="btn btn-danger" id="btn-reset-database">Borrar Todo</button>
+                                        <button class="btn btn-secondary" id="btn-load-demo-data">Cargar Lote de Prueba</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- MODAL: REGISTRAR / EDITAR ALUMNO -->
+    <div class="modal-overlay" id="modal-student">
+        <div class="modal-content glass">
+            <div class="modal-header">
+                <h2 id="student-modal-title">Registrar Alumno</h2>
+                <button class="close-btn" id="btn-close-student-modal">&times;</button>
+            </div>
+            <form id="form-student">
+                <input type="hidden" id="student-id">
+                <div class="form-grid">
+                    <div class="form-group span-2">
+                        <label for="student-name">Nombre Completo *</label>
+                        <input type="text" id="student-name" required placeholder="Ej. Juan Gómez">
+                    </div>
+                    <div class="form-group">
+                        <label for="student-email">Email *</label>
+                        <input type="email" id="student-email" required placeholder="Ej. juan@gmail.com">
+                    </div>
+                    <div class="form-group">
+                        <label for="student-phone">Teléfono Móvil (sin + ni espacios, ej. 5493544123456) *</label>
+                        <input type="tel" id="student-phone" required placeholder="Ej. 5493544123456">
+                    </div>
+                    <div class="form-group">
+                        <label for="student-discipline">Disciplina *</label>
+                        <select id="student-discipline" required>
+                            <option value="" disabled selected>Seleccione una disciplina</option>
+                            <option value="Canto">Canto</option>
+                            <option value="Piano">Piano</option>
+                            <option value="Guitarra">Guitarra</option>
+                            <option value="Batería">Batería</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="student-fee">Cuota Mensual Base ($) *</label>
+                        <input type="number" id="student-fee" min="0" step="50" required placeholder="Pre-cargada desde tarifa base">
+                    </div>
+                    <div class="form-group span-2">
+                        <label for="student-enrollment-date">Fecha de Inscripción (Alta) *</label>
+                        <input type="date" id="student-enrollment-date" required>
+                        <span class="input-info-hint">Inscripciones a partir del día 15 se facturan de forma proporcional para el primer mes.</span>
+                    </div>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" id="btn-cancel-student">Cancelar</button>
+                    <button type="submit" class="btn btn-primary" id="btn-save-student">Guardar Alumno</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: REGISTRAR PAGO -->
+    <div class="modal-overlay" id="modal-payment">
+        <div class="modal-content glass">
+            <div class="modal-header">
+                <h2>Registrar Pago de Mensualidad</h2>
+                <button class="close-btn" id="btn-close-payment-modal">&times;</button>
+            </div>
+            <form id="form-payment">
+                <input type="hidden" id="payment-id">
+                <div class="form-grid">
+                    <div class="form-group span-2">
+                        <label for="payment-student-id">Seleccionar Alumno *</label>
+                        <select id="payment-student-id" required>
+                            <option value="" disabled selected>Selecciona un alumno...</option>
+                            <!-- Rendered dynamically -->
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="payment-month">Mes del Período *</label>
+                        <select id="payment-month" required>
+                            <option value="1">Enero</option>
+                            <option value="2">Febrero</option>
+                            <option value="3">Marzo</option>
+                            <option value="4">Abril</option>
+                            <option value="5">Mayo</option>
+                            <option value="6">Junio</option>
+                            <option value="7">Julio</option>
+                            <option value="8">Agosto</option>
+                            <option value="9">Septiembre</option>
+                            <option value="10">Octubre</option>
+                            <option value="11">Noviembre</option>
+                            <option value="12">Diciembre</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="payment-year">Año del Período *</label>
+                        <select id="payment-year" required>
+                            <option value="2025">2025</option>
+                            <option value="2026" selected>2026</option>
+                            <option value="2027">2027</option>
+                            <option value="2028">2028</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="payment-date">Fecha de Pago Efectuado *</label>
+                        <input type="date" id="payment-date" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="payment-base-amount">Importe Cuota Base ($) *</label>
+                        <input type="number" id="payment-base-amount" required placeholder="Seleccione un alumno">
+                    </div>
+                    <div class="form-group">
+                        <label for="payment-mora-select">Recargo por Mora (%) *</label>
+                        <select id="payment-mora-select" required>
+                            <option value="0">0% (Sin recargo)</option>
+                            <option value="10">10%</option>
+                            <option value="20">20%</option>
+                            <option value="30">30%</option>
+                            <option value="40">40%</option>
+                            <option value="50">50%</option>
+                        </select>
+                    </div>
+
+                    <!-- Live Calculation Preview Card -->
+                    <div class="form-group span-2">
+                        <div class="calculation-preview-box" id="calc-preview-card">
+                            <div class="calc-row">
+                                <span>Cuota Base:</span>
+                                <span id="lbl-calc-base">$0,00</span>
+                            </div>
+                            <div class="calc-row text-danger" id="row-calc-surcharge" style="display: none;">
+                                <span id="lbl-calc-surcharge-pct">Recargo por Mora (+0%):</span>
+                                <span id="lbl-calc-surcharge">$0,00</span>
+                            </div>
+                            <div class="calc-divider"></div>
+                            <div class="calc-row calc-total">
+                                <span>Total Final a Cobrar:</span>
+                                <span id="lbl-calc-total">$0,00</span>
+                            </div>
+                            <div class="calc-status-message" id="lbl-calc-msg">
+                                Ingrese datos del cobro para calcular vencimientos...
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" id="btn-cancel-payment">Cancelar</button>
+                    <button type="submit" class="btn btn-accent" id="btn-save-payment">Confirmar Pago</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: FICHA HISTÓRICA DEL ALUMNO -->
+    <div class="modal-overlay" id="modal-student-profile">
+        <div class="modal-content glass modal-large">
+            <div class="modal-header">
+                <h2>Ficha del Alumno & Historial de Pagos</h2>
+                <button class="close-btn" id="btn-close-profile-modal">&times;</button>
+            </div>
+            
+            <div class="profile-layout">
+                <!-- Left panel: student static data -->
+                <div class="profile-sidebar">
+                    <div class="avatar-large" id="profile-avatar">
+                        <!-- Instantiated dynamically -->
+                        <span class="avatar-letter">?</span>
+                    </div>
+                    <h2 class="profile-name" id="profile-name">Nombre Alumno</h2>
+                    <span class="badge badge-primary-soft" id="profile-discipline">Disciplina</span>
+                    
+                    <div class="profile-details">
+                        <div class="p-detail-item">
+                            <span class="detail-label">Email:</span>
+                            <span class="detail-value" id="profile-email">email@example.com</span>
+                        </div>
+                        <div class="p-detail-item">
+                            <span class="detail-label">Teléfono:</span>
+                            <span class="detail-value" id="profile-phone">5493544...</span>
+                        </div>
+                        <div class="p-detail-item">
+                            <span class="detail-label">Inscripción:</span>
+                            <span class="detail-value" id="profile-join-date">01/01/2026</span>
+                        </div>
+                        <div class="p-detail-item">
+                            <span class="detail-label">Cuota Base:</span>
+                            <span class="detail-value" id="profile-fee">$0,00</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right panel: Chronological Invoices list -->
+                <div class="profile-main">
+                    <h3>Registro Cronológico de Períodos</h3>
+                    <p class="profile-main-desc">Historial completo de mensualidades facturadas desde su fecha de inscripción hasta el mes en curso.</p>
+                    
+                    <div class="period-history-list" id="profile-history-list">
+                        <!-- Rendered dynamically -->
+                        <div class="empty-state">No hay registros de períodos facturados.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Notification Toast Container -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <!-- Core App JS -->
+    <script src="app.js"></script>
+</body>
+</html>
